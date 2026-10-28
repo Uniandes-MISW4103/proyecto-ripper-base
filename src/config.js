@@ -42,7 +42,7 @@ const integer = (min) => (value) => Number.isInteger(value) && value >= min;
 const stringList = (value) => Array.isArray(value) && value.every((item) => typeof item === "string" && item !== "");
 
 const RULES = {
-  url: [isHttpUrl, "una URL http(s)"],
+  url: [isHttpUrl, "una URL http(s) o una ruta de la ABP que empieza con /"],
   seed: [integer(0), "un entero mayor o igual a 0"],
   browser: [(value) => BROWSERS.includes(value), `uno de: ${BROWSERS.join(", ")}`],
   headless: [(value) => typeof value === "boolean", "true o false"],
@@ -53,7 +53,7 @@ const RULES = {
   settleMs: [integer(0), "un entero mayor o igual a 0"],
   actionTimeoutMs: [integer(100), "un entero mayor o igual a 100"],
   navigationTimeoutMs: [integer(100), "un entero mayor o igual a 100"],
-  scope: [(value) => stringList(value) && value.every(isHttpUrl), "una lista de URL http(s)"],
+  scope: [(value) => stringList(value) && value.every(isHttpUrl), "una lista de URL http(s) o de rutas de la ABP que empiezan con /"],
   exclude: [stringList, "una lista de textos"],
   values: [
     (value) => isObject(value) && Object.values(value).every((item) => ["string", "number"].includes(typeof item)),
@@ -79,12 +79,27 @@ function checkKeys(object, allowed, prefix) {
   }
 }
 
-/** Merges the raw configuration with the defaults and validates it. Returns a frozen object. */
-export function validateConfig(raw, env = {}) {
+/**
+ * A path ("/ghost/#/dashboard") of the application under test as a URL on ABP_URL, the URL in the
+ * repository's .env; any other value is returned as is (and validated later).
+ */
+function resolveAbpPath(value, field, abpUrl) {
+  if (typeof value !== "string" || !value.startsWith("/")) return value;
+  if (!abpUrl) throw new ConfigError(`config.json: "${field}" es una ruta (${value}), pero no hay ABP_URL en el .env`);
+  return new URL(value, abpUrl).href;
+}
+
+/**
+ * Merges the raw configuration with the defaults and validates it. Returns a frozen object. `url`
+ * and `scope` may be paths of the application under test, completed with `abp.ABP_URL`.
+ */
+export function validateConfig(raw, env = {}, abp = {}) {
   if (!isObject(raw)) throw new ConfigError("config.json debe contener un objeto JSON");
   checkKeys(raw, Object.keys(DEFAULTS), "");
 
   const config = structuredClone({ ...DEFAULTS, ...raw });
+  config.url = resolveAbpPath(config.url, "url", abp.ABP_URL);
+  if (Array.isArray(config.scope)) config.scope = config.scope.map((prefix) => resolveAbpPath(prefix, "scope", abp.ABP_URL));
   for (const [field, [valid, expected]] of Object.entries(RULES)) {
     if (!valid(config[field])) throw new ConfigError(`config.json: "${field}" debe ser ${expected}`);
   }
@@ -103,14 +118,14 @@ export function validateConfig(raw, env = {}) {
 }
 
 /** Reads and validates a config.json file. */
-export function loadConfig(file, env = process.env) {
+export function loadConfig(file, env = process.env, abp = {}) {
   let raw;
   try {
     raw = JSON.parse(readFileSync(file, "utf8"));
   } catch (error) {
     throw new ConfigError(`No se pudo leer ${file}: ${error.message}`);
   }
-  return validateConfig(raw, env);
+  return validateConfig(raw, env, abp);
 }
 
 /** Hash of the fields that define a run (see RUN_FIELDS). */

@@ -49,3 +49,20 @@ test("budgets do not change the run hash; explored fields do", () => {
   assert.notEqual(runHash(base), runHash(validateConfig({ seed: 1 })));
   assert.deepEqual(runFieldsChanged(base, validateConfig({ seed: 1, maxDepth: 4 })), ["seed", "maxDepth"]);
 });
+
+test("url and scope may be paths of the application under test, completed with ABP_URL from .env", () => {
+  const config = validateConfig({ url: "/ghost/#/dashboard", scope: ["/ghost/"] }, {}, { ABP_URL: "http://localhost:2368" });
+  assert.equal(config.url, "http://localhost:2368/ghost/#/dashboard");
+  assert.deepEqual(config.scope, ["http://localhost:2368/ghost/"]);
+});
+
+test("without scope, a path url is scoped to the ABP's origin", () => {
+  const config = validateConfig({ url: "/ghost/" }, {}, { ABP_URL: "http://localhost:2368" });
+  assert.deepEqual(config.scope, ["http://localhost:2368/"]);
+});
+
+test("absolute URLs are kept, and a path without ABP_URL is an error", () => {
+  assert.equal(validateConfig({ url: "https://example.com/a" }, {}, { ABP_URL: "http://localhost:2368" }).url, "https://example.com/a");
+  assert.throws(() => validateConfig({ url: "/ghost/" }), /ABP_URL/);
+  assert.throws(() => validateConfig({ url: "ghost" }, {}, { ABP_URL: "http://localhost:2368" }), /"url"/);
+});

@@ -15,7 +15,7 @@ const abp = createRequire(import.meta.url)("../abp.cjs");
 const USAGE = "Uso: node src/cli.js test | resume [runId]";
 
 async function main([command, runId]) {
-  const config = loadConfig(join(moduleRoot, "config.json"));
+  const config = loadConfig(join(moduleRoot, "config.json"), process.env, abp);
   const hooks = await import(new URL("../hooks.js", import.meta.url).href);
 
   let ripper = null;

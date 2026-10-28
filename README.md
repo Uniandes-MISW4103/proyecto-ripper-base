@@ -71,7 +71,7 @@ ejecución con un mensaje que lo indica):
 
 | Campo | Descripción | Valor por defecto |
 |---|---|---|
-| `url` | Página inicial de la exploración. | `https://angular-6-registration-login-example.stackblitz.io` (demo en StackBlitz) |
+| `url` | Página inicial de la exploración: una URL, o una ruta de la ABP que empieza con `/` (por ejemplo, `/ghost/#/dashboard`), que el ripper completa con `ABP_URL` del `.env`. | `https://angular-6-registration-login-example.stackblitz.io` (demo en StackBlitz) |
 | `seed` | Semilla: fija el orden en que se exploran las acciones de cada estado y los valores que se escriben en los campos. | `4103` |
 | `browser` | `chromium`, `firefox` o `webkit`. | `chromium` |
 | `headless` | Ejecutar sin ventana del navegador. | `true` |
@@ -82,7 +82,7 @@ ejecución con un mensaje que lo indica):
 | `maxDurationSeconds` | Duración máxima de cada sesión, en segundos (`0` = sin límite). | `0` |
 | `settleMs` | Tiempo sin cambios en la página que se espera después de cada acción. | `500` |
 | `actionTimeoutMs`, `navigationTimeoutMs` | Tiempo máximo de cada acción y de cada navegación. | `5000`, `15000` |
-| `scope` | Prefijos de URL que el ripper puede visitar. Los enlaces fuera del alcance no se siguen y las navegaciones hacia afuera se bloquean. | el origen de `url` |
+| `scope` | Prefijos de URL que el ripper puede visitar, también como rutas de la ABP (por ejemplo, `/ghost/`). Los enlaces fuera del alcance no se siguen y las navegaciones hacia afuera se bloquean. | el origen de `url` |
 | `exclude` | Textos que, si aparecen en el texto, el enlace o el selector de un elemento, impiden actuar sobre él (sin distinguir mayúsculas). | `["signout", "sign out", "logout", "log out"]` |
 | `fingerprint.ignore` | Selectores CSS de regiones que no cuentan para identificar un estado (por ejemplo, un contador o una lista de notificaciones). | `[]` |
 | `fingerprint.includeQuery` | Si la consulta de la URL (`?…`) distingue estados. | `false` |
@@ -100,8 +100,10 @@ módulo.
 
 Para explorar Ghost:
 
-1. Levanten la ABP desde la raíz (`npm run abp:up`) y usen en `url` la página de la ABP que quieren
-   explorar, con la URL de `ABP_URL` (`http://localhost:2368`).
+1. Levanten la ABP desde la raíz (`npm run abp:up`) y escriban en `url` la **ruta** de la página de la
+   ABP que quieren explorar, por ejemplo `"url": "/ghost/#/dashboard"`, y en `scope` las rutas que el
+   ripper puede visitar, por ejemplo `"scope": ["/ghost/"]`. El ripper las completa con `ABP_URL` del
+   `.env`: no escriban la URL de la ABP (`http://localhost:2368`) en `config.json` ni en otro archivo.
 2. Para explorar el panel de administración, inicien sesión en la función `beforeExploring(page, {
    abp })` de `hooks.js`, con `abp.ABP_URL`, `abp.ABP_ADMIN_EMAIL` y `abp.ABP_ADMIN_PASSWORD`. El
    ripper la ejecuta en cada contexto nuevo del navegador antes de abrir `url`: al empezar y cada vez
