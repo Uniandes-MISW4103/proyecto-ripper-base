@@ -118,14 +118,22 @@ export function validateConfig(raw, env = {}, abp = {}) {
 }
 
 /** Reads and validates a config.json file. */
-export function loadConfig(file, env = process.env, abp = {}) {
+export function loadConfig(file, env = process.env, abp = {}, overrides = {}) {
   let raw;
   try {
     raw = JSON.parse(readFileSync(file, "utf8"));
   } catch (error) {
     throw new ConfigError(`No se pudo leer ${file}: ${error.message}`);
   }
-  return validateConfig(raw, env, abp);
+  return validateConfig({ ...raw, ...overrides }, env, abp);
+}
+
+/** The seed of the --seed option: an integer of at least 0. */
+export function parseSeed(text) {
+  if (!/^\d+$/.test(text ?? "") || !Number.isSafeInteger(Number(text))) {
+    throw new ConfigError(`--seed debe ser un entero mayor o igual a 0: "${text}"`);
+  }
+  return Number(text);
 }
 
 /** Hash of the fields that define a run (see RUN_FIELDS). */

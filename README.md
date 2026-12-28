@@ -43,9 +43,11 @@ npm run ripper:prepare
 | Iniciar una exploración viendo el navegador | `npm run ripper:ui` | `npm run test:ui` |
 | Continuar la última exploración sin terminar | `npm run ripper:resume` | `npm run resume` |
 | Continuar una exploración específica | — | `npm run resume -- <ejecución>` |
+| Explorar con otra semilla | — | `npm test -- --seed <n>` |
 
 `ripper:ui` define `HEADLESS=false`, que tiene prioridad sobre el campo `headless` de `config.json`.
-`<ejecución>` es el nombre de la carpeta de la ejecución en `results/`.
+`<ejecución>` es el nombre de la carpeta de la ejecución en `results/`. `--seed <n>` reemplaza la
+semilla de `config.json` en esa ejecución; una ejecución solo se continúa con su propia semilla.
 
 ## Estructura
 
@@ -55,14 +57,15 @@ misw-4103-ripper/
 ├── package.json
 ├── abp.cjs            # lee la configuración de la aplicación bajo pruebas (.env)
 ├── config.json        # parámetros de la exploración
+├── semillas.json      # la semilla de cada integrante
 ├── hooks.js           # preparación de la aplicación (inicio de sesión) y exclusiones propias
 ├── src/               # el ripper
 └── test/              # pruebas del ripper (npm run test:engine)
 ```
 
 `config.json` y `hooks.js` son los archivos que se adaptan a la aplicación bajo pruebas. Los
-archivos de `src/` son el ripper; si los modifican, documenten el cambio y su propósito en este
-`README.md`.
+archivos de `src/` son el ripper; si los modifican, documenten el cambio en
+[Cambios al código base](#cambios-al-código-base).
 
 ## Configuración
 
@@ -160,6 +163,29 @@ empiece con los mismos datos: antes de comparar ejecuciones, restauren la ABP co
 distintas exploran partes distintas de la aplicación.
 
 La secuencia de eventos de una ejecución está en `results.events` de su `summary.json`.
+
+### Semillas del equipo
+
+`semillas.json` tiene una semilla por integrante, cada una con su nombre:
+
+```json
+[
+  { "semilla": 4103, "integrante": "Laura Gómez" },
+  { "semilla": 11, "integrante": "Andrés Pérez" }
+]
+```
+
+Para explorar con una de ellas, desde la carpeta del módulo: `npm test -- --seed 11`. La ejecución
+registra la semilla en `config.seed` de su `summary.json`.
+
+## Cambios al código base
+
+Cada archivo del módulo que agreguen, modifiquen o eliminen respecto al código base va en esta tabla,
+con qué cambiaron y su propósito. `README.md` y `semillas.json` no se listan.
+
+| Archivo | Cambio | Propósito |
+|---|---|---|
+| | | |
 
 ## Presupuestos y continuación
 
