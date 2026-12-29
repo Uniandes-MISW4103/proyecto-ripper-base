@@ -9,7 +9,7 @@
  *
  * @param {import("playwright").Page} page the page the ripper explores
  * @param {{ abp: Record<string, string>, config: object }} context settings of the application under
- *   test (from the repository's .env, see abp.cjs) and the validated config.json
+ *   test (from the repository's .env and .env.sesion, see abp.cjs) and the validated config.json
  */
 export async function beforeExploring(page, { abp, config }) {}
 
