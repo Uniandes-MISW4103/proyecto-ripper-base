@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { ConfigError, DEFAULTS, runFieldsChanged, runHash, validateConfig } from "../../src/config.js";
+import { ConfigError, DEFAULTS, loadConfig, parseSeed, runFieldsChanged, runHash, validateConfig } from "../../src/config.js";
 
 test("an empty configuration takes every default and scopes the run to the URL's origin", () => {
   const config = validateConfig({});
@@ -65,4 +68,16 @@ test("absolute URLs are kept, and a path without ABP_URL is an error", () => {
   assert.equal(validateConfig({ url: "https://example.com/a" }, {}, { ABP_URL: "http://localhost:2368" }).url, "https://example.com/a");
   assert.throws(() => validateConfig({ url: "/ghost/" }), /ABP_URL/);
   assert.throws(() => validateConfig({ url: "ghost" }, {}, { ABP_URL: "http://localhost:2368" }), /"url"/);
+});
+
+test("--seed replaces the seed of config.json and changes the run hash", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ripper-config-"));
+  const file = join(dir, "config.json");
+  writeFileSync(file, JSON.stringify({ seed: 4103 }));
+  const configured = loadConfig(file, {});
+  const seeded = loadConfig(file, {}, {}, { seed: parseSeed("2027") });
+  assert.equal(seeded.seed, 2027);
+  assert.notEqual(runHash(seeded), runHash(configured));
+  assert.deepEqual(runFieldsChanged(configured, seeded), ["seed"]);
+  for (const text of ["-1", "1.5", "abc", ""]) assert.throws(() => parseSeed(text), /--seed debe ser un entero mayor o igual a 0/);
 });
