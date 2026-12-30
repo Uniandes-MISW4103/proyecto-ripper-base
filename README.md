@@ -55,7 +55,7 @@ semilla de `config.json` en esa ejecución; una ejecución solo se continúa con
 misw-4103-ripper/
 ├── .nvmrc
 ├── package.json
-├── abp.cjs            # lee la configuración de la aplicación bajo pruebas (.env)
+├── abp.cjs            # lee la configuración de la aplicación bajo pruebas (.env y .env.sesion)
 ├── config.json        # parámetros de la exploración
 ├── semillas.json      # la semilla de cada integrante
 ├── hooks.js           # preparación de la aplicación (inicio de sesión) y exclusiones propias
@@ -93,13 +93,17 @@ ejecución con un mensaje que lo indica):
 
 ## Explorar la ABP
 
-La URL y el administrador de la aplicación bajo pruebas (ABP) están en el archivo `.env` de la raíz
-del repositorio, el mismo que usa `npm run abp:up` para desplegar Ghost; `abp.cjs` lo lee. Las
-variables disponibles son `ABP_URL`, `ABP_RC_URL`, `ABP_ADMIN_NAME`, `ABP_ADMIN_EMAIL` y
-`ABP_ADMIN_PASSWORD`. Una variable de entorno con el mismo nombre tiene prioridad sobre el `.env`;
-fuera de un repositorio del proyecto (sin `.env`) se usan los valores por defecto de `abp.cjs`. El
-ripper las entrega a `hooks.js` en `abp` (por ejemplo, `abp.ABP_ADMIN_EMAIL`), sin copiarlas en el
-módulo.
+La URL de la aplicación bajo pruebas (ABP) está en el archivo `.env` de la raíz del repositorio, y
+su administrador, en `.env.sesion`, los mismos que usa `npm run abp:up` para desplegar Ghost;
+`abp.cjs` los lee. Las variables disponibles son `ABP_URL`, `ABP_RC_URL`, `ABP_ADMIN_NAME`,
+`ABP_ADMIN_EMAIL` y `ABP_ADMIN_PASSWORD`. Una variable de entorno con el mismo nombre tiene
+prioridad sobre esos archivos; fuera de un repositorio del proyecto (sin `.env` ni `.env.sesion`) se
+usan los valores por defecto de `abp.cjs`. El ripper las entrega a `hooks.js` en `abp` (por ejemplo,
+`abp.ABP_ADMIN_EMAIL`), sin copiarlas en el módulo.
+
+Las llaves propias del equipo (por ejemplo, `DIN_KEY` y `ALE_SEED`, de la generación de datos) van
+en `.env.secrets`, en la raíz del repositorio: no se versiona, y `abp.cjs` lo carga en las variables
+de entorno si existe.
 
 Para explorar Ghost:
 
